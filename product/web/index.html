@@ -1,0 +1,887 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LLaMAFactory Product MVP</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f6f7f9;
+        --panel: #ffffff;
+        --ink: #18202a;
+        --muted: #5f6b7a;
+        --line: #d8dee8;
+        --accent: #176b87;
+        --accent-ink: #ffffff;
+        --ok: #12715b;
+        --warn: #9a5b00;
+        --bad: #b42318;
+        --field: #fbfcfe;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-size: 14px;
+        line-height: 1.45;
+      }
+
+      header {
+        border-bottom: 1px solid var(--line);
+        background: var(--panel);
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        max-width: 1240px;
+        min-height: 56px;
+        margin: 0 auto;
+        padding: 0 20px;
+        gap: 16px;
+      }
+
+      .toplinks {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: flex-end;
+      }
+
+      .toplinks a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 30px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 4px 10px;
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 650;
+        background: #ffffff;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 650;
+        letter-spacing: 0;
+      }
+
+      main {
+        display: grid;
+        grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+        gap: 20px;
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+
+      section,
+      aside {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+
+      .panel {
+        padding: 16px;
+      }
+
+      h2 {
+        margin: 0 0 14px;
+        font-size: 15px;
+        font-weight: 650;
+        letter-spacing: 0;
+      }
+
+      label {
+        display: block;
+        margin: 12px 0 6px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      input,
+      select {
+        width: 100%;
+        min-height: 36px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--field);
+        color: var(--ink);
+        padding: 7px 9px;
+        font: inherit;
+      }
+
+      input[type="file"] {
+        padding: 6px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 14px;
+      }
+
+      button {
+        min-height: 34px;
+        border: 1px solid var(--accent);
+        border-radius: 6px;
+        background: var(--accent);
+        color: var(--accent-ink);
+        padding: 7px 12px;
+        font: inherit;
+        font-weight: 650;
+        cursor: pointer;
+      }
+
+      button.secondary {
+        background: #ffffff;
+        color: var(--accent);
+      }
+
+      button.danger {
+        border-color: var(--bad);
+        background: #ffffff;
+        color: var(--bad);
+      }
+
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.55;
+      }
+
+      .workspace {
+        display: grid;
+        gap: 20px;
+      }
+
+      .status-row {
+        display: grid;
+        grid-template-columns: minmax(260px, 2fr) repeat(4, minmax(120px, 1fr));
+        gap: 10px;
+      }
+
+      .metric {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 10px;
+        min-height: 66px;
+        background: #fbfcfe;
+        min-width: 0;
+      }
+
+      .metric span {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .metric strong {
+        display: block;
+        margin-top: 6px;
+        font-size: 18px;
+        font-weight: 700;
+        min-width: 0;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      #taskId {
+        font-size: 16px;
+        word-break: break-all;
+        overflow-wrap: anywhere;
+      }
+
+      .jobs {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+      }
+
+      .jobs th,
+      .jobs td {
+        border-top: 1px solid var(--line);
+        padding: 8px;
+        text-align: left;
+        vertical-align: top;
+        overflow-wrap: anywhere;
+      }
+
+      .jobs th {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .jobs th:nth-child(1),
+      .jobs td:nth-child(1) {
+        width: 30%;
+      }
+
+      .jobs th:nth-child(2),
+      .jobs td:nth-child(2) {
+        width: 12%;
+      }
+
+      .jobs th:nth-child(3),
+      .jobs td:nth-child(3) {
+        width: 12%;
+      }
+
+      .jobs th:nth-child(4),
+      .jobs td:nth-child(4) {
+        width: 30%;
+      }
+
+      .jobs th:nth-child(5),
+      .jobs td:nth-child(5) {
+        width: 16%;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        max-width: 100%;
+        min-height: 24px;
+        border-radius: 999px;
+        padding: 2px 8px;
+        background: #eef4f6;
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .pill.succeeded {
+        background: #e8f5ef;
+        color: var(--ok);
+      }
+
+      .pill.failed,
+      .pill.cancelled {
+        background: #fdebea;
+        color: var(--bad);
+      }
+
+      .pill.queued {
+        background: #fff4df;
+        color: var(--warn);
+      }
+
+      .task-button {
+        width: 100%;
+        min-height: 32px;
+        text-align: left;
+        white-space: normal;
+        word-break: break-all;
+        line-height: 1.25;
+      }
+
+      .job-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .job-actions button {
+        min-height: 30px;
+        padding: 5px 8px;
+        font-size: 12px;
+      }
+
+      .chart-wrap {
+        min-height: 230px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fbfcfe;
+        padding: 10px;
+      }
+
+      #lossChart {
+        display: block;
+        width: 100%;
+        height: 210px;
+      }
+
+      pre {
+        overflow: auto;
+        min-height: 260px;
+        max-height: 420px;
+        margin: 0;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #101820;
+        color: #e9f1f7;
+        padding: 12px;
+        white-space: pre-wrap;
+      }
+
+      .downloads {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .downloads a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 32px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 6px 9px;
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 650;
+      }
+
+      #notice {
+        min-height: 22px;
+        color: var(--muted);
+      }
+
+      @media (max-width: 860px) {
+        main {
+          grid-template-columns: 1fr;
+          padding: 12px;
+        }
+
+        .status-row {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .metric:first-child {
+          grid-column: 1 / -1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="topbar">
+        <h1>LLaMAFactory Product MVP</h1>
+        <div class="toplinks">
+          <a href="/docs" target="_blank" rel="noreferrer">Swagger</a>
+          <a href="/openapi.json" target="_blank" rel="noreferrer">OpenAPI</a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <aside class="panel">
+        <h2>Training</h2>
+
+        <label for="dataset">Dataset</label>
+        <select id="dataset"></select>
+
+        <label for="datasetFormat">Dataset Format</label>
+        <select id="datasetFormat">
+          <option value="alpaca">alpaca</option>
+          <option value="sharegpt">sharegpt</option>
+        </select>
+
+        <label for="upload">Upload Dataset JSON</label>
+        <input id="upload" type="file" accept=".json,application/json" />
+        <div class="actions">
+          <button class="secondary" id="uploadBtn">Upload Dataset</button>
+        </div>
+
+        <label for="model">Model</label>
+        <select id="model"></select>
+
+        <label for="modelCustom">Custom Model ID or Path</label>
+        <input id="modelCustom" value="Qwen/Qwen3-4B-Instruct-2507" />
+        <div class="actions">
+          <button class="secondary" id="useCustomModel">Use Custom Model</button>
+        </div>
+
+        <label for="localModelPath">Local Model Path</label>
+        <input id="localModelPath" placeholder="/absolute/path/to/model" />
+        <div class="actions">
+          <button class="secondary" id="registerLocalModel">Register Local</button>
+        </div>
+
+        <label for="modelUpload">Upload Model ZIP</label>
+        <input id="modelUpload" type="file" accept=".zip,application/zip" />
+        <div class="actions">
+          <button class="secondary" id="uploadModelBtn">Upload Model</button>
+        </div>
+
+        <label for="template">Chat Template</label>
+        <select id="template">
+          <option value="qwen3_nothink">qwen3_nothink</option>
+          <option value="qwen">qwen</option>
+          <option value="llama3">llama3</option>
+          <option value="alpaca">alpaca</option>
+          <option value="default">default</option>
+          <option value="empty">empty</option>
+        </select>
+
+        <div class="grid">
+          <div>
+            <label for="epochs">Epochs</label>
+            <input id="epochs" type="number" min="0.1" step="0.1" value="1" />
+          </div>
+          <div>
+            <label for="samples">Max Samples</label>
+            <input id="samples" type="number" min="1" step="1" value="100" />
+          </div>
+          <div>
+            <label for="lr">Learning Rate</label>
+            <input id="lr" type="number" min="0" step="0.00001" value="0.0001" />
+          </div>
+          <div>
+            <label for="cutoff">Cutoff Len</label>
+            <input id="cutoff" type="number" min="128" step="128" value="2048" />
+          </div>
+          <div>
+            <label for="rank">LoRA Rank</label>
+            <input id="rank" type="number" min="1" step="1" value="8" />
+          </div>
+          <div>
+            <label for="alpha">LoRA Alpha</label>
+            <input id="alpha" type="number" min="1" step="1" value="16" />
+          </div>
+          <div>
+            <label for="dropout">LoRA Dropout</label>
+            <input id="dropout" type="number" min="0" max="1" step="0.01" value="0" />
+          </div>
+          <div>
+            <label for="accum">Grad Accum</label>
+            <input id="accum" type="number" min="1" step="1" value="8" />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="createBtn">Create Job</button>
+          <button class="danger" id="cancelBtn">Cancel</button>
+          <button class="secondary" id="refreshBtn">Refresh</button>
+        </div>
+        <div id="notice"></div>
+      </aside>
+
+      <div class="workspace">
+        <section class="panel">
+          <h2>Status</h2>
+          <div class="status-row">
+            <div class="metric"><span>Task</span><strong id="taskId">-</strong></div>
+            <div class="metric"><span>Status</span><strong id="status">-</strong></div>
+            <div class="metric"><span>Step</span><strong id="step">-</strong></div>
+            <div class="metric"><span>Loss</span><strong id="loss">-</strong></div>
+            <div class="metric"><span>Epoch</span><strong id="epoch">-</strong></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Loss</h2>
+          <div class="chart-wrap">
+            <canvas id="lossChart" width="900" height="260"></canvas>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Jobs</h2>
+          <table class="jobs">
+            <thead>
+              <tr>
+                <th>Task</th>
+                <th>Status</th>
+                <th>Progress</th>
+                <th>Message</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="jobs"></tbody>
+          </table>
+        </section>
+
+        <section class="panel">
+          <h2>Process Logs</h2>
+          <pre id="logs"></pre>
+        </section>
+
+        <section class="panel">
+          <h2>Artifacts</h2>
+          <div class="downloads" id="downloads"></div>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      let currentTaskId = localStorage.getItem("currentTaskId") || "";
+      let modelCatalog = [];
+
+      function notice(text) {
+        $("notice").textContent = text || "";
+      }
+
+      async function api(path, options = {}) {
+        const response = await fetch(path, options);
+        const body = await response.json().catch(() => null);
+        if (!response.ok || body?.success === false) {
+          const message = body?.error?.message || body?.detail?.error?.message || response.statusText;
+          throw new Error(message);
+        }
+        return body.data;
+      }
+
+      async function loadDatasets() {
+        const datasets = await api("/api/v1/datasets");
+        $("dataset").innerHTML = "";
+        for (const dataset of datasets) {
+          const option = document.createElement("option");
+          option.value = dataset.id;
+          option.textContent = `${dataset.id} (${dataset.source}, ${dataset.formatting})`;
+          option.dataset.formatting = dataset.formatting;
+          $("dataset").appendChild(option);
+        }
+      }
+
+      async function loadModels() {
+        const models = await api("/api/v1/models");
+        modelCatalog = models;
+        $("model").innerHTML = "";
+        for (const model of models) {
+          const option = document.createElement("option");
+          option.value = model.id;
+          option.textContent = `${model.name || model.id} (${model.source}, ${model.template})`;
+          option.dataset.template = model.template;
+          $("model").appendChild(option);
+        }
+        $("model").appendChild(new Option("Custom...", "__custom__"));
+        $("model").value = models[0]?.id || "__custom__";
+        $("modelCustom").style.display = "none";
+        if (models[0]?.template) $("template").value = models[0].template;
+      }
+
+      async function uploadDataset() {
+        const file = $("upload").files[0];
+        if (!file) return notice("Choose a JSON file.");
+        const form = new FormData();
+        form.append("file", file);
+        form.append("formatting", $("datasetFormat").value);
+        const dataset = await api("/api/v1/datasets", { method: "POST", body: form });
+        await loadDatasets();
+        $("dataset").value = dataset.id;
+        notice(`Uploaded ${dataset.id}`);
+      }
+
+      async function registerLocalModel() {
+        const path = $("localModelPath").value.trim();
+        if (!path) return notice("Enter a local model path.");
+        const model = await api("/api/v1/models/local", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ path, template: $("template").value }),
+        });
+        await loadModels();
+        $("model").value = model.id;
+        notice(`Registered ${model.id}`);
+      }
+
+      async function uploadModel() {
+        const file = $("modelUpload").files[0];
+        if (!file) return notice("Choose a model zip file.");
+        const form = new FormData();
+        form.append("file", file);
+        form.append("template", $("template").value);
+        const model = await api("/api/v1/models/upload", { method: "POST", body: form });
+        await loadModels();
+        $("model").value = model.id;
+        notice(`Uploaded ${model.id}`);
+      }
+
+      function trainingPayload() {
+        const modelSelect = $("model");
+        const modelName =
+          modelSelect.value === "__custom__" ? $("modelCustom").value.trim() : modelSelect.value;
+        return {
+          model_name_or_path: modelName,
+          dataset: $("dataset").value,
+          template: $("template").value.trim() || "qwen3_nothink",
+          learning_rate: Number($("lr").value),
+          num_train_epochs: Number($("epochs").value),
+          max_samples: Number($("samples").value),
+          cutoff_len: Number($("cutoff").value),
+          lora_rank: Number($("rank").value),
+          lora_alpha: Number($("alpha").value),
+          lora_dropout: Number($("dropout").value),
+          gradient_accumulation_steps: Number($("accum").value),
+          per_device_train_batch_size: 1,
+        };
+      }
+
+      async function createJob() {
+        const job = await api("/api/v1/training/jobs", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(trainingPayload()),
+        });
+        currentTaskId = job.task_id;
+        localStorage.setItem("currentTaskId", currentTaskId);
+        await refresh();
+      }
+
+      async function cancelJob() {
+        if (!currentTaskId) return;
+        await cancelSpecificJob(currentTaskId);
+      }
+
+      async function cancelSpecificJob(taskId) {
+        await api(`/api/v1/training/jobs/${taskId}/cancel`, { method: "POST" });
+        await refresh();
+      }
+
+      async function deleteJob(taskId) {
+        await api(`/api/v1/training/jobs/${taskId}`, { method: "DELETE" });
+        if (currentTaskId === taskId) {
+          currentTaskId = "";
+          localStorage.removeItem("currentTaskId");
+        }
+        await refresh();
+      }
+
+      function terminalStatus(status) {
+        return ["succeeded", "failed", "cancelled"].includes(status);
+      }
+
+      function renderStatus(job) {
+        $("taskId").textContent = job?.task_id || "-";
+        $("taskId").title = job?.task_id || "";
+        $("status").textContent = job?.status || "-";
+        $("step").textContent = job?.total_steps ? `${job.current_step || 0}/${job.total_steps}` : "-";
+        $("loss").textContent = job?.loss == null ? "-" : Number(job.loss).toFixed(4);
+        $("epoch").textContent = job?.epoch == null ? "-" : Number(job.epoch).toFixed(2);
+      }
+
+      function renderJobs(jobs) {
+        $("jobs").innerHTML = "";
+        for (const job of jobs) {
+          const row = document.createElement("tr");
+          const taskCell = document.createElement("td");
+          const taskButton = document.createElement("button");
+          taskButton.className = "secondary task-button";
+          taskButton.textContent = job.task_id;
+          taskButton.addEventListener("click", () => {
+            currentTaskId = job.task_id;
+            localStorage.setItem("currentTaskId", currentTaskId);
+            refresh();
+          });
+          taskCell.appendChild(taskButton);
+
+          const statusCell = document.createElement("td");
+          const pill = document.createElement("span");
+          pill.className = `pill ${job.status}`;
+          pill.textContent = job.status;
+          statusCell.appendChild(pill);
+
+          const progressCell = document.createElement("td");
+          progressCell.textContent = job.percentage == null ? "-" : `${job.percentage}%`;
+
+          const messageCell = document.createElement("td");
+          messageCell.textContent = job.message || "";
+
+          const actionsCell = document.createElement("td");
+          const actions = document.createElement("div");
+          actions.className = "job-actions";
+          const selectButton = document.createElement("button");
+          selectButton.className = "secondary";
+          selectButton.textContent = "Select";
+          selectButton.addEventListener("click", () => {
+            currentTaskId = job.task_id;
+            localStorage.setItem("currentTaskId", currentTaskId);
+            refresh();
+          });
+          actions.appendChild(selectButton);
+          if (["queued", "running"].includes(job.status)) {
+            const cancelButton = document.createElement("button");
+            cancelButton.className = "danger";
+            cancelButton.textContent = "Cancel";
+            cancelButton.addEventListener("click", () =>
+              cancelSpecificJob(job.task_id).catch((error) => notice(error.message)),
+            );
+            actions.appendChild(cancelButton);
+          }
+          if (terminalStatus(job.status)) {
+            const deleteButton = document.createElement("button");
+            deleteButton.className = "danger";
+            deleteButton.textContent = "Delete";
+            deleteButton.addEventListener("click", () =>
+              deleteJob(job.task_id).catch((error) => notice(error.message)),
+            );
+            actions.appendChild(deleteButton);
+          }
+          actionsCell.appendChild(actions);
+          row.append(taskCell, statusCell, progressCell, messageCell, actionsCell);
+          $("jobs").appendChild(row);
+        }
+      }
+
+      function drawLoss(points = []) {
+        const canvas = $("lossChart");
+        const ctx = canvas.getContext("2d");
+        const width = canvas.width;
+        const height = canvas.height;
+        ctx.clearRect(0, 0, width, height);
+        ctx.fillStyle = "#fbfcfe";
+        ctx.fillRect(0, 0, width, height);
+
+        const padding = { left: 54, right: 18, top: 18, bottom: 34 };
+        const plotWidth = width - padding.left - padding.right;
+        const plotHeight = height - padding.top - padding.bottom;
+        ctx.strokeStyle = "#d8dee8";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padding.left, padding.top);
+        ctx.lineTo(padding.left, height - padding.bottom);
+        ctx.lineTo(width - padding.right, height - padding.bottom);
+        ctx.stroke();
+
+        const lossPoints = points.filter((point) => point.loss != null && point.step != null);
+        if (lossPoints.length === 0) {
+          ctx.fillStyle = "#5f6b7a";
+          ctx.font = "14px system-ui, sans-serif";
+          ctx.fillText("No loss data", padding.left + 10, padding.top + 28);
+          return;
+        }
+
+        const steps = lossPoints.map((point) => Number(point.step));
+        const losses = lossPoints.map((point) => Number(point.loss));
+        const minStep = Math.min(...steps);
+        const maxStep = Math.max(...steps);
+        const minLoss = Math.min(...losses);
+        const maxLoss = Math.max(...losses);
+        const stepRange = Math.max(1, maxStep - minStep);
+        const lossRange = Math.max(0.000001, maxLoss - minLoss);
+
+        function x(point) {
+          return padding.left + ((Number(point.step) - minStep) / stepRange) * plotWidth;
+        }
+
+        function y(point) {
+          return height - padding.bottom - ((Number(point.loss) - minLoss) / lossRange) * plotHeight;
+        }
+
+        ctx.strokeStyle = "#176b87";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        lossPoints.forEach((point, index) => {
+          const px = x(point);
+          const py = y(point);
+          if (index === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+
+        ctx.fillStyle = "#176b87";
+        for (const point of lossPoints) {
+          ctx.beginPath();
+          ctx.arc(x(point), y(point), 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = "#5f6b7a";
+        ctx.font = "12px system-ui, sans-serif";
+        ctx.fillText(`loss ${maxLoss.toFixed(4)}`, 8, padding.top + 4);
+        ctx.fillText(`loss ${minLoss.toFixed(4)}`, 8, height - padding.bottom);
+        ctx.fillText(`step ${minStep}`, padding.left, height - 10);
+        ctx.fillText(`step ${maxStep}`, width - padding.right - 70, height - 10);
+      }
+
+      async function loadMetrics() {
+        if (!currentTaskId) return drawLoss([]);
+        const metrics = await api(`/api/v1/training/jobs/${currentTaskId}/metrics`);
+        drawLoss(metrics.points || []);
+      }
+
+      async function loadLogs() {
+        if (!currentTaskId) return ($("logs").textContent = "");
+        const logs = await api(`/api/v1/training/jobs/${currentTaskId}/logs?tail=20000`);
+        $("logs").textContent = [
+          logs.running_log && `running_log.txt\n${logs.running_log}`,
+          logs.stdout && `stdout.log\n${logs.stdout}`,
+          logs.stderr && `stderr.log\n${logs.stderr}`,
+        ]
+          .filter(Boolean)
+          .join("\n\n");
+      }
+
+      async function loadArtifacts() {
+        $("downloads").innerHTML = "";
+        if (!currentTaskId) return;
+        const artifacts = await api(`/api/v1/training/jobs/${currentTaskId}/artifacts`);
+        for (const artifact of artifacts) {
+          const link = document.createElement("a");
+          link.href = `/api/v1/training/jobs/${currentTaskId}/artifacts/${artifact.name}`;
+          link.textContent = artifact.name;
+          $("downloads").appendChild(link);
+        }
+      }
+
+      async function refresh() {
+        try {
+          const jobs = await api("/api/v1/training/jobs");
+          renderJobs(jobs);
+          const current = currentTaskId ? await api(`/api/v1/training/jobs/${currentTaskId}`) : jobs[0];
+          if (current?.task_id) {
+            currentTaskId = current.task_id;
+            localStorage.setItem("currentTaskId", currentTaskId);
+          }
+          renderStatus(current);
+          await loadMetrics();
+          await loadLogs();
+          await loadArtifacts();
+          notice("");
+        } catch (error) {
+          notice(error.message);
+        }
+      }
+
+      $("uploadBtn").addEventListener("click", () => uploadDataset().catch((error) => notice(error.message)));
+      $("registerLocalModel").addEventListener("click", () =>
+        registerLocalModel().catch((error) => notice(error.message)),
+      );
+      $("uploadModelBtn").addEventListener("click", () => uploadModel().catch((error) => notice(error.message)));
+      $("createBtn").addEventListener("click", () => createJob().catch((error) => notice(error.message)));
+      $("cancelBtn").addEventListener("click", () => cancelJob().catch((error) => notice(error.message)));
+      $("refreshBtn").addEventListener("click", () => refresh());
+      $("model").addEventListener("change", () => {
+        const selected = modelCatalog.find((model) => model.id === $("model").value);
+        if (selected?.template) $("template").value = selected.template;
+        $("modelCustom").style.display = $("model").value === "__custom__" ? "block" : "none";
+      });
+      $("useCustomModel").addEventListener("click", () => {
+        $("model").value = "__custom__";
+        $("modelCustom").style.display = "block";
+        $("modelCustom").focus();
+      });
+
+      Promise.all([loadDatasets(), loadModels()])
+        .then(refresh)
+        .catch((error) => notice(error.message));
+      setInterval(refresh, 5000);
+    </script>
+  </body>
+</html>
