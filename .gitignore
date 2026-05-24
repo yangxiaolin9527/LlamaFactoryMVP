@@ -169,6 +169,10 @@ uv.lock
 .DS_Store
 
 # custom .gitignore
+node_modules/
+*.tsbuildinfo
+product/web-vue/vite.config.d.ts
+product/web-vue/vite.config.js
 hf_cache/
 ms_cache/
 om_cache/

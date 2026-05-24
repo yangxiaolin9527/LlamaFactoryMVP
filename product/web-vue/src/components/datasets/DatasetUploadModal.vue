@@ -1,0 +1,73 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import { useDatasetStore } from '@/stores/dataset'
+import { message } from 'ant-design-vue'
+
+const props = defineProps<{
+  visible: boolean
+}>()
+
+const emit = defineEmits<{
+  'update:visible': [value: boolean]
+  'uploaded': []
+}>()
+
+const datasetStore = useDatasetStore()
+const formatting = ref<'alpaca' | 'sharegpt'>('alpaca')
+const fileList = ref<File[]>([])
+const uploading = ref(false)
+
+function handleClose() {
+  emit('update:visible', false)
+  fileList.value = []
+}
+
+async function handleUpload() {
+  if (fileList.value.length === 0) {
+    message.warning('Please select a file')
+    return
+  }
+  uploading.value = true
+  try {
+    await datasetStore.uploadDataset(fileList.value[0], formatting.value)
+    emit('uploaded')
+    handleClose()
+  } catch (e: unknown) {
+    message.error((e as Error).message || 'Upload failed')
+  } finally {
+    uploading.value = false
+  }
+}
+</script>
+
+<template>
+  <a-modal
+    :open="visible"
+    title="Upload Dataset"
+    @cancel="handleClose"
+    @ok="handleUpload"
+    :confirm-loading="uploading"
+  >
+    <a-form layout="vertical">
+      <a-form-item label="Format">
+        <a-select v-model:value="formatting" :options="[
+          { value: 'alpaca', label: 'Alpaca (instruction/input/output)' },
+          { value: 'sharegpt', label: 'ShareGPT (conversations)' },
+        ]" />
+      </a-form-item>
+      <a-form-item label="JSON File">
+        <input
+          type="file"
+          accept=".json,application/json"
+          @change="(e: Event) => {
+            const input = e.target as HTMLInputElement
+            if (input.files) fileList = Array.from(input.files)
+          }"
+        />
+        <div style="font-size: 12px; color: #888; margin-top: 4px;">
+          Upload a .json file. Alpaca format requires instruction/output fields. ShareGPT requires conversations with human/gpt messages.
+        </div>
+      </a-form-item>
+    </a-form>
+  </a-modal>
+</template>

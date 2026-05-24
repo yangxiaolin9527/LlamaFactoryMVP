@@ -237,4 +237,7 @@ def create_router(
 
 
 def web_dir() -> Path:
+    vue_dist = Path(__file__).resolve().parents[1] / "web-vue" / "dist"
+    if vue_dist.is_dir():
+        return vue_dist
     return Path(__file__).resolve().parents[1] / "web"

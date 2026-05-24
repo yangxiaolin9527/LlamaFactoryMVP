@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from .datasets import DatasetService
 from .jobs import CommandFactory, JobManager
 from .models import ModelService
-from .routes import create_router, web_dir
+from .routes import create_router
 from .storage import Workspace
 
 
@@ -45,14 +45,22 @@ def create_app(
     )
     app.include_router(create_router(workspace, dataset_service, model_service, job_manager))
 
-    static_dir = web_dir()
+    # ---- static files ----
+    # /static always points to original web/ for Swagger UI offline bundle
+    original_web = Path(__file__).resolve().parents[1] / "web"
+    app.mount("/static", StaticFiles(directory=original_web), name="static")
 
-    
-    app.mount("/static", StaticFiles(directory=static_dir), name="static")
+    # Vue SPA mount — if dist exists, mount assets at /assets and serve its index.html
+    vue_dist = Path(__file__).resolve().parents[1] / "web-vue" / "dist"
+    use_vue = vue_dist.is_dir()
+    if use_vue:
+        app.mount("/assets", StaticFiles(directory=vue_dist / "assets"), name="vue-assets")
 
     @app.get("/", include_in_schema=False)
     async def index():
-        return FileResponse(static_dir / "index.html")
+        if use_vue:
+            return FileResponse(vue_dist / "index.html")
+        return FileResponse(original_web / "index.html")
 
     from fastapi.openapi.docs import get_swagger_ui_html
     @app.get("/docs", include_in_schema=False)
@@ -61,11 +69,23 @@ def create_app(
             openapi_url=app.openapi_url,
             title=app.title + " - 离线版 Swagger UI",
             oauth2_redirect_url=app.swagger_ui_oauth2_redirect_url,
-            # 指向本地的静态文件
             swagger_js_url="/static/swagger-ui-bundle.js",
             swagger_css_url="/static/swagger-ui.css",
         )
-    
+
+    # SPA fallback: for Vue client-side routing (/training, /jobs/:id, etc.)
+    # Only active when Vue dist is deployed
+    @app.get("/{full_path:path}", include_in_schema=False)
+    async def spa_fallback(full_path: str):
+        if use_vue:
+            # Return Vue index.html — Vue Router handles the path client-side
+            # Don't return it for static asset paths that don't exist
+            if not full_path.startswith("assets/"):
+                return FileResponse(vue_dist / "index.html")
+        # For old web or unknown paths: let FastAPI return 404 naturally
+        from fastapi.exceptions import HTTPException
+        raise HTTPException(status_code=404, detail="Not found")
+
     return app
 
 
