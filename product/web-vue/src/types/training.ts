@@ -11,6 +11,7 @@ export interface CommonModelConfig {
 
 export interface TrainingJobRequest extends CommonModelConfig {
   dataset: string
+  name: string | null
   stage: string
   adapter_name_or_path: string[]
 
@@ -108,6 +109,7 @@ export function defaultTrainingRequest(): TrainingJobRequest {
     quantization_method: 'bnb',
     rope_scaling: null,
     booster: 'auto',
+    name: null,
     dataset: '',
     stage: 'sft',
     adapter_name_or_path: [],

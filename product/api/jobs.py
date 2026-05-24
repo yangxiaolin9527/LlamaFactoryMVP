@@ -147,6 +147,7 @@ class JobManager:
 
         record = JobRecord(
             task_id=task_id,
+            name=request.name,
             job_type=JobType.TRAIN,
             status=JobStatus.QUEUED,
             request=request,
@@ -421,8 +422,11 @@ class JobManager:
         progress = self.read_progress(record.task_id)
         return TaskStatus(
             task_id=record.task_id,
+            name=record.name,
             job_type=record.job_type,
             status=record.status,
+            model_name_or_path=getattr(record.request, "model_name_or_path", None),
+            dataset=getattr(record.request, "dataset", None),
             pid=record.pid,
             current_step=progress.current_step if progress.current_step is not None else record.current_step,
             total_steps=progress.total_steps if progress.total_steps is not None else record.total_steps,

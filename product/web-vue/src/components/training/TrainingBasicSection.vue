@@ -30,6 +30,20 @@ function update<K extends keyof TrainingJobRequest>(key: K, value: TrainingJobRe
 <template>
   <a-row :gutter="[16, 16]">
     <a-col :span="12">
+      <a-form-item label="Task Name">
+        <a-input
+          :value="model.name"
+          @update:value="(v: string) => update('name', v || null)"
+          placeholder="Optional name for this training job"
+          allow-clear
+        />
+      </a-form-item>
+    </a-col>
+    <a-col :span="12" />
+  </a-row>
+
+  <a-row :gutter="[16, 16]">
+    <a-col :span="12">
       <a-form-item label="Dataset" required>
         <a-select
           :value="model.dataset"

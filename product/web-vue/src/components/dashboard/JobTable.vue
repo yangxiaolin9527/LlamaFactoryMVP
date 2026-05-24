@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
 import { useJobStore } from '@/stores/job'
-import { truncateId } from '@/utils/format'
+import { truncateId, parseTaskCreatedAt } from '@/utils/format'
 import type { JobStatus, JobType } from '@/types/job'
 
 const router = useRouter()
@@ -29,10 +29,33 @@ const columns = [
     width: 220,
   },
   {
+    title: 'Name',
+    dataIndex: 'name',
+    key: 'name',
+    width: 140,
+  },
+  {
+    title: 'Model',
+    dataIndex: 'model_name_or_path',
+    key: 'model',
+    width: 160,
+  },
+  {
+    title: 'Dataset',
+    dataIndex: 'dataset',
+    key: 'dataset',
+    width: 130,
+  },
+  {
     title: 'Type',
     dataIndex: 'job_type',
     key: 'job_type',
     width: 80,
+  },
+  {
+    title: 'Created',
+    key: 'created',
+    width: 140,
   },
   {
     title: 'Status',
@@ -96,8 +119,45 @@ function isTerminal(status: JobStatus): boolean {
         </a-button>
       </template>
 
+      <template v-if="column.key === 'name'">
+        <a-typography-text
+          :ellipsis="{ tooltip: record.name || record.task_id }"
+          style="max-width: 120px; display: inline-block;"
+        >
+          {{ record.name || '-' }}
+        </a-typography-text>
+      </template>
+
+      <template v-if="column.key === 'model'">
+        <a-typography-text
+          v-if="record.model_name_or_path"
+          :ellipsis="{ tooltip: record.model_name_or_path }"
+          style="max-width: 140px; display: inline-block; font-size: 12px;"
+        >
+          {{ record.model_name_or_path }}
+        </a-typography-text>
+        <span v-else style="color: #ccc;">-</span>
+      </template>
+
+      <template v-if="column.key === 'dataset'">
+        <a-typography-text
+          v-if="record.dataset"
+          :ellipsis="{ tooltip: record.dataset }"
+          style="max-width: 110px; display: inline-block; font-size: 12px;"
+        >
+          {{ record.dataset }}
+        </a-typography-text>
+        <span v-else style="color: #ccc;">-</span>
+      </template>
+
       <template v-if="column.key === 'job_type'">
         <a-tag :color="typeColor[record.job_type as JobType]">{{ record.job_type }}</a-tag>
+      </template>
+
+      <template v-if="column.key === 'created'">
+        <span style="font-size: 12px; color: #888; white-space: nowrap;">
+          {{ parseTaskCreatedAt(record.task_id) }}
+        </span>
       </template>
 
       <template v-if="column.key === 'status'">

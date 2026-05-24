@@ -6,6 +6,9 @@ export interface TaskStatus {
   task_id: string
   job_type: JobType
   status: JobStatus
+  name: string | null
+  model_name_or_path: string | null
+  dataset: string | null
   pid: number | null
   current_step: number | null
   total_steps: number | null

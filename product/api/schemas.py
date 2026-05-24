@@ -53,6 +53,7 @@ class CommonModelConfig(BaseModel):
 
 
 class TrainingJobRequest(CommonModelConfig):
+    name: str | None = None
     dataset: str = Field(min_length=1)
     stage: str = "sft"
     adapter_name_or_path: list[str] = Field(default_factory=list)
@@ -188,8 +189,11 @@ class JobType(StrEnum):
 
 class TaskStatus(BaseModel):
     task_id: str
+    name: str | None = None
     job_type: JobType = JobType.TRAIN
     status: JobStatus
+    model_name_or_path: str | None = None
+    dataset: str | None = None
     pid: int | None = None
     current_step: int | None = None
     total_steps: int | None = None

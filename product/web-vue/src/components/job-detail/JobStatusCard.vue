@@ -41,6 +41,11 @@ const typeLabel: Record<JobType, string> = {
 
 <template>
   <a-row :gutter="16">
+    <a-col v-if="job.name" :xs="12" :sm="6">
+      <a-card :bordered="false" style="margin-bottom: 8px;">
+        <a-statistic title="Name" :value="job.name" />
+      </a-card>
+    </a-col>
     <a-col :xs="12" :sm="6">
       <a-card :bordered="false" style="margin-bottom: 8px;">
         <a-statistic title="Task ID" :value="truncateId(job.task_id, 16)">
