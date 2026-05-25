@@ -16,8 +16,8 @@ const collapseIcon = computed(() =>
 )
 
 const statusTag = computed(() => {
-  if (jobStore.runningCount > 0) return { text: `Running: ${jobStore.runningCount}`, color: 'processing' as const }
-  if (jobStore.queuedCount > 0) return { text: `Queued: ${jobStore.queuedCount}`, color: 'warning' as const }
+  if (jobStore.runningCount > 0) return { text: `运行中: ${jobStore.runningCount}`, color: 'processing' as const }
+  if (jobStore.queuedCount > 0) return { text: `排队中: ${jobStore.queuedCount}`, color: 'warning' as const }
   return null
 })
 </script>
@@ -32,7 +32,7 @@ const statusTag = computed(() => {
       />
       <a-breadcrumb>
         <a-breadcrumb-item>
-          <router-link to="/">Home</router-link>
+          <router-link to="/">首页</router-link>
         </a-breadcrumb-item>
         <a-breadcrumb-item v-if="pageTitle !== 'Dashboard'">{{ pageTitle }}</a-breadcrumb-item>
       </a-breadcrumb>

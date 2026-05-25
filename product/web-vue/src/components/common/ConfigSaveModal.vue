@@ -25,16 +25,16 @@ function handleClose() {
 async function handleSave() {
   const name = configName.value.trim()
   if (!name) {
-    message.warning('Please enter a config name.')
+    message.warning('请输入配置名称')
     return
   }
   saving.value = true
   try {
     await configStore.saveConfig({ name, kind: props.kind, payload: props.payload })
-    message.success(`Config "${name}" saved.`)
+    message.success(`配置 "${name}" 已保存`)
     handleClose()
   } catch (e: unknown) {
-    message.error((e as Error).message || 'Failed to save config')
+    message.error((e as Error).message || '保存配置失败')
   } finally {
     saving.value = false
   }
@@ -44,19 +44,19 @@ async function handleSave() {
 <template>
   <a-modal
     :open="visible"
-    title="Save Configuration"
+    title="保存配置"
     @cancel="handleClose"
     @ok="handleSave"
     :confirm-loading="saving"
   >
     <a-form layout="vertical">
-      <a-form-item label="Config Name" required>
-        <a-input v-model:value="configName" placeholder="my-sft-config" />
+      <a-form-item label="配置名称" required>
+        <a-input v-model:value="configName" placeholder="例如 my-sft-config" />
         <div style="font-size: 11px; color: #888; margin-top: 4px;">
-          Letters, numbers, dots, hyphens, underscores only.
+          只允许字母、数字、点、横线、下划线
         </div>
       </a-form-item>
-      <a-form-item label="Kind">
+      <a-form-item label="类型">
         <a-input :value="kind" disabled />
       </a-form-item>
     </a-form>

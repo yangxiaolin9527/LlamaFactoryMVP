@@ -25,7 +25,7 @@ function handleClose() {
 
 async function handleUpload() {
   if (fileList.value.length === 0) {
-    message.warning('Please select a .zip file')
+    message.warning('请选择 .zip 文件')
     return
   }
   uploading.value = true
@@ -34,7 +34,7 @@ async function handleUpload() {
     emit('uploaded')
     handleClose()
   } catch (e: unknown) {
-    message.error((e as Error).message || 'Failed to upload model')
+    message.error((e as Error).message || '上传模型失败')
   } finally {
     uploading.value = false
   }
@@ -44,13 +44,13 @@ async function handleUpload() {
 <template>
   <a-modal
     :open="visible"
-    title="Upload Model ZIP"
+    title="上传模型 ZIP"
     @cancel="handleClose"
     @ok="handleUpload"
     :confirm-loading="uploading"
   >
     <a-form layout="vertical">
-      <a-form-item label="Model ZIP File">
+      <a-form-item label="模型 ZIP 文件">
         <input
           type="file"
           accept=".zip,application/zip"
@@ -60,7 +60,7 @@ async function handleUpload() {
           }"
         />
         <div style="font-size: 11px; color: #888; margin-top: 4px;">
-          Must be a .zip containing a model directory with config.json.
+          必须是包含模型目录和 config.json 的 .zip 文件
         </div>
       </a-form-item>
       <a-form-item label="Template">

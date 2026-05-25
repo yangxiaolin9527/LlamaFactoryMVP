@@ -5,9 +5,9 @@ import { ExperimentOutlined, AuditOutlined, ExportOutlined } from '@ant-design/i
 const router = useRouter()
 
 const actions = [
-  { title: 'New Training Job', description: 'Configure and launch a training run', icon: ExperimentOutlined, path: '/training' },
-  { title: 'New Evaluation', description: 'Evaluate a model on datasets', icon: AuditOutlined, path: '/evaluation' },
-  { title: 'Export Model', description: 'Merge and export adapters', icon: ExportOutlined, path: '/export' },
+  { title: '新建训练任务', description: '配置并启动模型训练', icon: ExperimentOutlined, path: '/training' },
+  { title: '新建评估任务', description: '在数据集上评估模型效果', icon: AuditOutlined, path: '/evaluation' },
+  { title: '导出模型', description: '合并并导出 LoRA 适配器', icon: ExportOutlined, path: '/export' },
 ]
 </script>
 

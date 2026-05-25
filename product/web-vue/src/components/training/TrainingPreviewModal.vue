@@ -19,7 +19,7 @@ function handleClose() {
 <template>
   <a-modal
     :open="visible"
-    title="Training Preview"
+    title="训练预览"
     @cancel="handleClose"
     :footer="null"
     width="800px"
@@ -52,7 +52,7 @@ function handleClose() {
           />
         </a-form-item>
       </div>
-      <a-empty v-else description="No preview available" />
+      <a-empty v-else description="暂无预览数据" />
     </a-spin>
   </a-modal>
 </template>

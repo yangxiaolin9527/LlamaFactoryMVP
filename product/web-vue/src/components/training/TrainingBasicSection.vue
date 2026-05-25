@@ -30,11 +30,11 @@ function update<K extends keyof TrainingJobRequest>(key: K, value: TrainingJobRe
 <template>
   <a-row :gutter="[16, 16]">
     <a-col :span="12">
-      <a-form-item label="Task Name">
+      <a-form-item label="任务名称">
         <a-input
           :value="model.name"
           @update:value="(v: string) => update('name', v || null)"
-          placeholder="Optional name for this training job"
+          placeholder="可选，为本次训练起一个名字"
           allow-clear
         />
       </a-form-item>
@@ -44,36 +44,36 @@ function update<K extends keyof TrainingJobRequest>(key: K, value: TrainingJobRe
 
   <a-row :gutter="[16, 16]">
     <a-col :span="12">
-      <a-form-item label="Dataset" required>
+      <a-form-item label="数据集" required>
         <a-select
           :value="model.dataset"
           @update:value="(v: string) => update('dataset', v)"
           :options="datasetStore.datasets.map(d => ({ value: d.id, label: `${d.id} (${d.source}, ${d.formatting})` }))"
           :loading="datasetStore.loading"
-          placeholder="Select dataset"
+          placeholder="选择数据集"
           show-search
         />
       </a-form-item>
     </a-col>
     <a-col :span="12">
-      <a-form-item label="Model">
+      <a-form-item label="模型">
         <a-select
           :value="model.model_name_or_path"
           @update:value="(v: string) => update('model_name_or_path', v)"
           :options="[
             ...modelStore.models.map(m => ({ value: m.id, label: `${m.name || m.id} (${m.source})` })),
-            { value: '__custom__', label: 'Custom...' },
+            { value: '__custom__', label: '自定义...' },
           ]"
           :loading="modelStore.loading"
-          placeholder="Select model"
+          placeholder="选择模型"
           show-search
         />
       </a-form-item>
     </a-col>
     <a-col :span="24" v-if="model.model_name_or_path === '__custom__'">
-      <a-form-item label="Custom Model ID or Path" required>
+      <a-form-item label="自定义模型 ID 或路径" required>
         <a-input
-          placeholder="Qwen/Qwen3-4B-Instruct-2507 or /path/to/model"
+          placeholder="Qwen/Qwen3-4B-Instruct-2507 或 /path/to/model"
           @update:value="(v: string) => { model.model_name_or_path = v; update('model_name_or_path', v) }"
         />
       </a-form-item>
@@ -82,7 +82,7 @@ function update<K extends keyof TrainingJobRequest>(key: K, value: TrainingJobRe
 
   <a-row :gutter="[16, 16]">
     <a-col :span="8">
-      <a-form-item label="Stage">
+      <a-form-item label="训练阶段">
         <a-select
           :value="model.stage"
           @update:value="(v: string) => update('stage', v)"
@@ -91,7 +91,7 @@ function update<K extends keyof TrainingJobRequest>(key: K, value: TrainingJobRe
       </a-form-item>
     </a-col>
     <a-col :span="8">
-      <a-form-item label="Finetuning Type">
+      <a-form-item label="微调方式">
         <a-select
           :value="model.finetuning_type"
           @update:value="(v: string) => update('finetuning_type', v)"
@@ -100,7 +100,7 @@ function update<K extends keyof TrainingJobRequest>(key: K, value: TrainingJobRe
       </a-form-item>
     </a-col>
     <a-col :span="8">
-      <a-form-item label="Template">
+      <a-form-item label="对话模板">
         <a-select
           :value="model.template"
           @update:value="(v: string) => update('template', v)"
@@ -112,7 +112,7 @@ function update<K extends keyof TrainingJobRequest>(key: K, value: TrainingJobRe
 
   <a-row :gutter="[16, 16]">
     <a-col :span="6">
-      <a-form-item label="Learning Rate">
+      <a-form-item label="学习率">
         <a-input-number
           :value="model.learning_rate"
           @update:value="(v: number) => update('learning_rate', v)"
@@ -121,7 +121,7 @@ function update<K extends keyof TrainingJobRequest>(key: K, value: TrainingJobRe
       </a-form-item>
     </a-col>
     <a-col :span="6">
-      <a-form-item label="Epochs">
+      <a-form-item label="训练轮数">
         <a-input-number
           :value="model.num_train_epochs"
           @update:value="(v: number) => update('num_train_epochs', v)"
@@ -130,7 +130,7 @@ function update<K extends keyof TrainingJobRequest>(key: K, value: TrainingJobRe
       </a-form-item>
     </a-col>
     <a-col :span="6">
-      <a-form-item label="Batch Size">
+      <a-form-item label="批次大小">
         <a-input-number
           :value="model.per_device_train_batch_size"
           @update:value="(v: number) => update('per_device_train_batch_size', v)"
@@ -139,7 +139,7 @@ function update<K extends keyof TrainingJobRequest>(key: K, value: TrainingJobRe
       </a-form-item>
     </a-col>
     <a-col :span="6">
-      <a-form-item label="Grad Accum">
+      <a-form-item label="梯度累积">
         <a-input-number
           :value="model.gradient_accumulation_steps"
           @update:value="(v: number) => update('gradient_accumulation_steps', v)"
@@ -151,7 +151,7 @@ function update<K extends keyof TrainingJobRequest>(key: K, value: TrainingJobRe
 
   <a-row :gutter="[16, 16]">
     <a-col :span="6">
-      <a-form-item label="Cutoff Len">
+      <a-form-item label="截断长度">
         <a-input-number
           :value="model.cutoff_len"
           @update:value="(v: number) => update('cutoff_len', v)"
@@ -160,7 +160,7 @@ function update<K extends keyof TrainingJobRequest>(key: K, value: TrainingJobRe
       </a-form-item>
     </a-col>
     <a-col :span="6">
-      <a-form-item label="Max Samples">
+      <a-form-item label="最大样本数">
         <a-input-number
           :value="model.max_samples"
           @update:value="(v: number | null) => update('max_samples', v)"
@@ -169,7 +169,7 @@ function update<K extends keyof TrainingJobRequest>(key: K, value: TrainingJobRe
       </a-form-item>
     </a-col>
     <a-col :span="6">
-      <a-form-item label="Val Size">
+      <a-form-item label="验证集比例">
         <a-input-number
           :value="model.val_size"
           @update:value="(v: number) => update('val_size', v)"
@@ -178,7 +178,7 @@ function update<K extends keyof TrainingJobRequest>(key: K, value: TrainingJobRe
       </a-form-item>
     </a-col>
     <a-col :span="6">
-      <a-form-item label="Compute Type">
+      <a-form-item label="计算精度">
         <a-select
           :value="model.compute_type"
           @update:value="(v: string) => update('compute_type', v as TrainingJobRequest['compute_type'])"
@@ -195,7 +195,7 @@ function update<K extends keyof TrainingJobRequest>(key: K, value: TrainingJobRe
 
   <a-row :gutter="[16, 16]">
     <a-col :span="6">
-      <a-form-item label="Save Steps">
+      <a-form-item label="保存步数">
         <a-input-number
           :value="model.save_steps"
           @update:value="(v: number) => update('save_steps', v)"
@@ -204,7 +204,7 @@ function update<K extends keyof TrainingJobRequest>(key: K, value: TrainingJobRe
       </a-form-item>
     </a-col>
     <a-col :span="6">
-      <a-form-item label="Logging Steps">
+      <a-form-item label="日志步数">
         <a-input-number
           :value="model.logging_steps"
           @update:value="(v: number) => update('logging_steps', v)"
@@ -213,7 +213,7 @@ function update<K extends keyof TrainingJobRequest>(key: K, value: TrainingJobRe
       </a-form-item>
     </a-col>
     <a-col :span="6">
-      <a-form-item label="Warmup Steps">
+      <a-form-item label="预热步数">
         <a-input-number
           :value="model.warmup_steps"
           @update:value="(v: number) => update('warmup_steps', v)"
@@ -222,7 +222,7 @@ function update<K extends keyof TrainingJobRequest>(key: K, value: TrainingJobRe
       </a-form-item>
     </a-col>
     <a-col :span="6">
-      <a-form-item label="Warmup Ratio">
+      <a-form-item label="预热比例">
         <a-input-number
           :value="model.warmup_ratio"
           @update:value="(v: number | null) => update('warmup_ratio', v)"
@@ -234,7 +234,7 @@ function update<K extends keyof TrainingJobRequest>(key: K, value: TrainingJobRe
 
   <a-row :gutter="[16, 16]">
     <a-col :span="8">
-      <a-form-item label="LR Scheduler">
+      <a-form-item label="学习率调度器">
         <a-select
           :value="model.lr_scheduler_type"
           @update:value="(v: string) => update('lr_scheduler_type', v)"
@@ -249,16 +249,16 @@ function update<K extends keyof TrainingJobRequest>(key: K, value: TrainingJobRe
       </a-form-item>
     </a-col>
     <a-col :span="8">
-      <a-form-item label="Quantization">
+      <a-form-item label="量化位数">
         <a-select
           :value="model.quantization_bit"
           @update:value="(v: number | null) => update('quantization_bit', v)"
-          :options="capabilitiesStore.quantizationBits.map(b => ({ value: b === 'none' ? null : Number(b), label: b === 'none' ? 'None' : `${b}-bit` }))"
+          :options="capabilitiesStore.quantizationBits.map(b => ({ value: b === 'none' ? null : Number(b), label: b === 'none' ? '不量化' : `${b}-bit` }))"
         />
       </a-form-item>
     </a-col>
     <a-col :span="8">
-      <a-form-item label="Quant Method">
+      <a-form-item label="量化方法">
         <a-select
           :value="model.quantization_method"
           @update:value="(v: string) => update('quantization_method', v)"
@@ -270,7 +270,7 @@ function update<K extends keyof TrainingJobRequest>(key: K, value: TrainingJobRe
 
   <a-row :gutter="[16, 16]">
     <a-col :span="8">
-      <a-form-item label="Booster">
+      <a-form-item label="加速器">
         <a-select
           :value="model.booster"
           @update:value="(v: string) => update('booster', v as TrainingJobRequest['booster'])"
@@ -279,7 +279,7 @@ function update<K extends keyof TrainingJobRequest>(key: K, value: TrainingJobRe
       </a-form-item>
     </a-col>
     <a-col :span="8">
-      <a-form-item label="Max Grad Norm">
+      <a-form-item label="最大梯度范数">
         <a-input-number
           :value="model.max_grad_norm"
           @update:value="(v: number) => update('max_grad_norm', v)"
@@ -288,12 +288,12 @@ function update<K extends keyof TrainingJobRequest>(key: K, value: TrainingJobRe
       </a-form-item>
     </a-col>
     <a-col :span="8">
-      <a-form-item label="Report To">
+      <a-form-item label="实验报告">
         <a-select
           :value="model.report_to"
           @update:value="(v: string) => update('report_to', v)"
           :options="[
-            { value: 'none', label: 'none' },
+            { value: 'none', label: '不报告' },
             { value: 'wandb', label: 'wandb' },
             { value: 'tensorboard', label: 'tensorboard' },
             { value: 'swanlab', label: 'swanlab' },
@@ -305,22 +305,22 @@ function update<K extends keyof TrainingJobRequest>(key: K, value: TrainingJobRe
 
   <a-row :gutter="[16, 16]">
     <a-col :span="6">
-      <a-form-item label="Packing">
+      <a-form-item label="打包序列">
         <a-switch :checked="model.packing" @update:checked="(v: boolean) => update('packing', v)" />
       </a-form-item>
     </a-col>
     <a-col :span="6">
-      <a-form-item label="Neat Packing">
+      <a-form-item label="紧凑打包">
         <a-switch :checked="model.neat_packing" @update:checked="(v: boolean) => update('neat_packing', v)" />
       </a-form-item>
     </a-col>
     <a-col :span="6">
-      <a-form-item label="Train on Prompt">
+      <a-form-item label="Prompt 参与训练">
         <a-switch :checked="model.train_on_prompt" @update:checked="(v: boolean) => update('train_on_prompt', v)" />
       </a-form-item>
     </a-col>
     <a-col :span="6">
-      <a-form-item label="Resize Vocab">
+      <a-form-item label="扩充词表">
         <a-switch :checked="model.resize_vocab" @update:checked="(v: boolean) => update('resize_vocab', v)" />
       </a-form-item>
     </a-col>

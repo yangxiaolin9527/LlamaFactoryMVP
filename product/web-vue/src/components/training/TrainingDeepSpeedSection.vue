@@ -17,12 +17,12 @@ function update<K extends keyof TrainingJobRequest>(key: K, value: TrainingJobRe
 <template>
   <a-row :gutter="[16, 16]">
     <a-col :span="12">
-      <a-form-item label="DeepSpeed Stage">
+      <a-form-item label="DeepSpeed 阶段">
         <a-select
           :value="model.ds_stage"
           @update:value="(v: string) => update('ds_stage', v as 'none' | '2' | '3')"
           :options="[
-            { value: 'none', label: 'None' },
+            { value: 'none', label: '不使用' },
             { value: '2', label: 'ZeRO-2' },
             { value: '3', label: 'ZeRO-3' },
           ]"

@@ -35,6 +35,12 @@ class ModelInfo(BaseModel):
     description: str | None = None
 
 
+class LocalDatasetRequest(BaseModel):
+    path: str = Field(min_length=1)
+    formatting: Literal["alpaca", "sharegpt"] = "alpaca"
+    name: str | None = None
+
+
 class LocalModelRequest(BaseModel):
     path: str = Field(min_length=1)
     template: str = "qwen3_nothink"

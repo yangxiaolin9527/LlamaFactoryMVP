@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { listDatasets, uploadDataset as uploadDatasetApi } from '@/api/datasets'
-import type { DatasetInfo } from '@/types/dataset'
+import { listDatasets, uploadDataset as uploadDatasetApi, registerLocalDataset as registerLocalDatasetApi } from '@/api/datasets'
+import type { DatasetInfo, LocalDatasetRequest } from '@/types/dataset'
 
 export const useDatasetStore = defineStore('dataset', () => {
   const datasets = ref<DatasetInfo[]>([])
@@ -22,5 +22,11 @@ export const useDatasetStore = defineStore('dataset', () => {
     return dataset
   }
 
-  return { datasets, loading, fetchDatasets, uploadDataset }
+  async function registerLocalDataset(path: string, formatting: 'alpaca' | 'sharegpt' = 'alpaca', name?: string): Promise<DatasetInfo> {
+    const dataset = await registerLocalDatasetApi({ path, formatting, name: name || null })
+    await fetchDatasets()
+    return dataset
+  }
+
+  return { datasets, loading, fetchDatasets, uploadDataset, registerLocalDataset }
 })

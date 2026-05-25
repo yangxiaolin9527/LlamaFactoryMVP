@@ -33,7 +33,7 @@ async function handleLoad(name: string) {
     emit('loaded', config.payload)
     handleClose()
   } catch (e: unknown) {
-    message.error((e as Error).message || 'Failed to load config')
+    message.error((e as Error).message || '加载配置失败')
   } finally {
     loading.value = false
   }
@@ -45,7 +45,7 @@ const filteredConfigs = () => configStore.configs.filter(c => c.kind === props.k
 <template>
   <a-modal
     :open="visible"
-    title="Load Configuration"
+    title="加载配置"
     @cancel="handleClose"
     :footer="null"
   >
@@ -64,7 +64,7 @@ const filteredConfigs = () => configStore.configs.filter(c => c.kind === props.k
         </a-list-item>
       </template>
       <template #empty>
-        <a-empty description="No saved configs" />
+        <a-empty description="暂无已保存的配置" />
       </template>
     </a-list>
   </a-modal>

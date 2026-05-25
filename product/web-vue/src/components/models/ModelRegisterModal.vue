@@ -27,7 +27,7 @@ function handleClose() {
 
 async function handleRegister() {
   if (!path.value.trim()) {
-    message.warning('Please enter a model path.')
+    message.warning('请输入模型路径')
     return
   }
   registering.value = true
@@ -36,7 +36,7 @@ async function handleRegister() {
     emit('registered')
     handleClose()
   } catch (e: unknown) {
-    message.error((e as Error).message || 'Failed to register model')
+    message.error((e as Error).message || '注册模型失败')
   } finally {
     registering.value = false
   }
@@ -46,19 +46,19 @@ async function handleRegister() {
 <template>
   <a-modal
     :open="visible"
-    title="Register Local Model"
+    title="注册本地模型"
     @cancel="handleClose"
     @ok="handleRegister"
     :confirm-loading="registering"
   >
     <a-form layout="vertical">
-      <a-form-item label="Model Path" required>
-        <a-input v-model:value="path" placeholder="/absolute/path/to/model" />
+      <a-form-item label="模型路径" required>
+        <a-input v-model:value="path" placeholder="/absolute/path/to/model（目录需含 config.json）" />
         <div style="font-size: 11px; color: #888; margin-top: 4px;">
-          Directory must contain config.json.
+          目录必须包含 config.json 文件
         </div>
       </a-form-item>
-      <a-form-item label="Template">
+      <a-form-item label="对话模板">
         <a-select v-model:value="template" :options="[
           { value: 'qwen3_nothink', label: 'qwen3_nothink' },
           { value: 'qwen', label: 'qwen' },
@@ -66,8 +66,8 @@ async function handleRegister() {
           { value: 'default', label: 'default' },
         ]" />
       </a-form-item>
-      <a-form-item label="Name (optional)">
-        <a-input v-model:value="name" placeholder="Custom display name" />
+      <a-form-item label="名称（可选）">
+        <a-input v-model:value="name" placeholder="自定义显示名称" />
       </a-form-item>
     </a-form>
   </a-modal>

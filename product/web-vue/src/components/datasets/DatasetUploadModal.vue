@@ -24,7 +24,7 @@ function handleClose() {
 
 async function handleUpload() {
   if (fileList.value.length === 0) {
-    message.warning('Please select a file')
+    message.warning('请选择文件')
     return
   }
   uploading.value = true
@@ -33,7 +33,7 @@ async function handleUpload() {
     emit('uploaded')
     handleClose()
   } catch (e: unknown) {
-    message.error((e as Error).message || 'Upload failed')
+    message.error((e as Error).message || '上传失败')
   } finally {
     uploading.value = false
   }
@@ -43,19 +43,19 @@ async function handleUpload() {
 <template>
   <a-modal
     :open="visible"
-    title="Upload Dataset"
+    title="上传数据集"
     @cancel="handleClose"
     @ok="handleUpload"
     :confirm-loading="uploading"
   >
     <a-form layout="vertical">
-      <a-form-item label="Format">
+      <a-form-item label="格式">
         <a-select v-model:value="formatting" :options="[
-          { value: 'alpaca', label: 'Alpaca (instruction/input/output)' },
-          { value: 'sharegpt', label: 'ShareGPT (conversations)' },
+          { value: 'alpaca', label: 'Alpaca（instruction/input/output）' },
+          { value: 'sharegpt', label: 'ShareGPT（多轮对话）' },
         ]" />
       </a-form-item>
-      <a-form-item label="JSON File">
+      <a-form-item label="JSON 文件">
         <input
           type="file"
           accept=".json,application/json"
@@ -65,7 +65,7 @@ async function handleUpload() {
           }"
         />
         <div style="font-size: 12px; color: #888; margin-top: 4px;">
-          Upload a .json file. Alpaca format requires instruction/output fields. ShareGPT requires conversations with human/gpt messages.
+          上传 .json 文件，Alpaca 格式需含 instruction/output 字段，ShareGPT 格式需含 human/gpt 对话. Alpaca format requires instruction/output fields. ShareGPT requires conversations with human/gpt messages.
         </div>
       </a-form-item>
     </a-form>

@@ -22,18 +22,10 @@ function update<K extends keyof TrainingJobRequest>(key: K, value: TrainingJobRe
     </template>
     <template v-if="model.use_galore">
       <a-row :gutter="[16, 12]">
-        <a-col :span="6">
-          <a-form-item label="Rank"><a-input-number :value="model.galore_rank" @update:value="(v: number | null) => update('galore_rank', v)" :min="1" style="width: 100%;" /></a-form-item>
-        </a-col>
-        <a-col :span="6">
-          <a-form-item label="Update Interval"><a-input-number :value="model.galore_update_interval" @update:value="(v: number | null) => update('galore_update_interval', v)" :min="1" style="width: 100%;" /></a-form-item>
-        </a-col>
-        <a-col :span="6">
-          <a-form-item label="Scale"><a-input-number :value="model.galore_scale" @update:value="(v: number | null) => update('galore_scale', v)" :min="0" :step="0.1" style="width: 100%;" /></a-form-item>
-        </a-col>
-        <a-col :span="6">
-          <a-form-item label="Target"><a-input :value="model.galore_target" @update:value="(v: string | null) => update('galore_target', v)" placeholder="Optional" /></a-form-item>
-        </a-col>
+        <a-col :span="6"><a-form-item label="秩"><a-input-number :value="model.galore_rank" @update:value="(v: number | null) => update('galore_rank', v)" :min="1" style="width: 100%;" /></a-form-item></a-col>
+        <a-col :span="6"><a-form-item label="更新间隔"><a-input-number :value="model.galore_update_interval" @update:value="(v: number | null) => update('galore_update_interval', v)" :min="1" style="width: 100%;" /></a-form-item></a-col>
+        <a-col :span="6"><a-form-item label="缩放"><a-input-number :value="model.galore_scale" @update:value="(v: number | null) => update('galore_scale', v)" :min="0" :step="0.1" style="width: 100%;" /></a-form-item></a-col>
+        <a-col :span="6"><a-form-item label="目标模块"><a-input :value="model.galore_target" @update:value="(v: string | null) => update('galore_target', v)" placeholder="可选" /></a-form-item></a-col>
       </a-row>
     </template>
   </a-card>
@@ -45,18 +37,10 @@ function update<K extends keyof TrainingJobRequest>(key: K, value: TrainingJobRe
     </template>
     <template v-if="model.use_apollo">
       <a-row :gutter="[16, 12]">
-        <a-col :span="6">
-          <a-form-item label="Rank"><a-input-number :value="model.apollo_rank" @update:value="(v: number | null) => update('apollo_rank', v)" :min="1" style="width: 100%;" /></a-form-item>
-        </a-col>
-        <a-col :span="6">
-          <a-form-item label="Update Interval"><a-input-number :value="model.apollo_update_interval" @update:value="(v: number | null) => update('apollo_update_interval', v)" :min="1" style="width: 100%;" /></a-form-item>
-        </a-col>
-        <a-col :span="6">
-          <a-form-item label="Scale"><a-input-number :value="model.apollo_scale" @update:value="(v: number | null) => update('apollo_scale', v)" :min="0" :step="0.1" style="width: 100%;" /></a-form-item>
-        </a-col>
-        <a-col :span="6">
-          <a-form-item label="Target"><a-input :value="model.apollo_target" @update:value="(v: string | null) => update('apollo_target', v)" placeholder="Optional" /></a-form-item>
-        </a-col>
+        <a-col :span="6"><a-form-item label="秩"><a-input-number :value="model.apollo_rank" @update:value="(v: number | null) => update('apollo_rank', v)" :min="1" style="width: 100%;" /></a-form-item></a-col>
+        <a-col :span="6"><a-form-item label="更新间隔"><a-input-number :value="model.apollo_update_interval" @update:value="(v: number | null) => update('apollo_update_interval', v)" :min="1" style="width: 100%;" /></a-form-item></a-col>
+        <a-col :span="6"><a-form-item label="缩放"><a-input-number :value="model.apollo_scale" @update:value="(v: number | null) => update('apollo_scale', v)" :min="0" :step="0.1" style="width: 100%;" /></a-form-item></a-col>
+        <a-col :span="6"><a-form-item label="目标模块"><a-input :value="model.apollo_target" @update:value="(v: string | null) => update('apollo_target', v)" placeholder="可选" /></a-form-item></a-col>
       </a-row>
     </template>
   </a-card>
@@ -68,18 +52,10 @@ function update<K extends keyof TrainingJobRequest>(key: K, value: TrainingJobRe
     </template>
     <template v-if="model.use_badam">
       <a-row :gutter="[16, 12]">
-        <a-col :span="6">
-          <a-form-item label="Mode"><a-select :value="model.badam_mode" @update:value="(v: string | null) => update('badam_mode', v)" :options="[{ value: 'layer', label: 'layer' }, { value: 'ratio', label: 'ratio' }]" /></a-form-item>
-        </a-col>
-        <a-col :span="6">
-          <a-form-item label="Switch Mode"><a-select :value="model.badam_switch_mode" @update:value="(v: string | null) => update('badam_switch_mode', v)" :options="[{ value: 'ascending', label: 'ascending' }, { value: 'descending', label: 'descending' }, { value: 'random', label: 'random' }]" /></a-form-item>
-        </a-col>
-        <a-col :span="6">
-          <a-form-item label="Switch Interval"><a-input-number :value="model.badam_switch_interval" @update:value="(v: number | null) => update('badam_switch_interval', v)" :min="1" style="width: 100%;" /></a-form-item>
-        </a-col>
-        <a-col :span="6">
-          <a-form-item label="Update Ratio"><a-input-number :value="model.badam_update_ratio" @update:value="(v: number | null) => update('badam_update_ratio', v)" :min="0" :max="1" :step="0.05" style="width: 100%;" /></a-form-item>
-        </a-col>
+        <a-col :span="6"><a-form-item label="模式"><a-select :value="model.badam_mode" @update:value="(v: string | null) => update('badam_mode', v)" :options="[{ value: 'layer', label: 'layer' }, { value: 'ratio', label: 'ratio' }]" /></a-form-item></a-col>
+        <a-col :span="6"><a-form-item label="切换模式"><a-select :value="model.badam_switch_mode" @update:value="(v: string | null) => update('badam_switch_mode', v)" :options="[{ value: 'ascending', label: 'ascending' }, { value: 'descending', label: 'descending' }, { value: 'random', label: 'random' }]" /></a-form-item></a-col>
+        <a-col :span="6"><a-form-item label="切换间隔"><a-input-number :value="model.badam_switch_interval" @update:value="(v: number | null) => update('badam_switch_interval', v)" :min="1" style="width: 100%;" /></a-form-item></a-col>
+        <a-col :span="6"><a-form-item label="更新比率"><a-input-number :value="model.badam_update_ratio" @update:value="(v: number | null) => update('badam_update_ratio', v)" :min="0" :max="1" :step="0.05" style="width: 100%;" /></a-form-item></a-col>
       </a-row>
     </template>
   </a-card>

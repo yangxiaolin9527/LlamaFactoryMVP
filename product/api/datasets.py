@@ -57,6 +57,57 @@ class DatasetService:
     def is_uploaded_dataset(self, dataset_id: str) -> bool:
         return dataset_id in self._read_uploaded_info()
 
+    def register_local_dataset(
+        self,
+        path: str,
+        formatting: Literal["alpaca", "sharegpt"] = "alpaca",
+        name: str | None = None,
+    ) -> DatasetInfo:
+        file_path = Path(path).expanduser().resolve()
+        if not file_path.is_file():
+            raise InvalidDatasetError("Path must be an existing JSON file.")
+        if not file_path.suffix.lower() == ".json":
+            raise InvalidDatasetError("Only .json files are supported.")
+
+        try:
+            payload = json.loads(file_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as err:
+            raise InvalidDatasetError(f"Invalid JSON: {err}") from err
+        except UnicodeDecodeError as err:
+            raise InvalidDatasetError("Dataset must be UTF-8 encoded.") from err
+
+        if formatting == "alpaca":
+            self._validate_alpaca_payload(payload)
+        elif formatting == "sharegpt":
+            self._validate_sharegpt_payload(payload)
+
+        safe_name = name or file_path.stem
+        dataset_id = f"local_{self._safe_stem(safe_name)}_{uuid.uuid4().hex[:8]}"
+
+        # Copy the file into workspace datasets directory
+        dest_dir = self.workspace.datasets_dir / "local"
+        dest_dir.mkdir(parents=True, exist_ok=True)
+        dest_path = dest_dir / f"{dataset_id}.json"
+        dest_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+
+        uploaded_info = self._read_uploaded_info()
+        uploaded_info[dataset_id] = {
+            "name": safe_name,
+            "file_name": f"local/{dataset_id}.json",
+            "formatting": formatting,
+            "num_samples": len(payload),
+        }
+        self.workspace.write_json(self.uploaded_info_path, uploaded_info)
+
+        return DatasetInfo(
+            id=dataset_id,
+            name=safe_name,
+            source="uploaded",
+            formatting=formatting,
+            file_name=f"local/{dataset_id}.json",
+            example_count=len(payload),
+        )
+
     def save_uploaded_dataset(
         self,
         filename: str,

@@ -149,3 +149,123 @@ queued ──→ running ──→ succeeded
 | 创建人字段 | 无用户系统，加假字段毫无意义 |
 | 量化独立页面 | 已在 Export 中完整覆盖 |
 | 模型部署模块 | 超出训练框架范围 |
+
+---
+
+## 需求补充 1：表格显示优化（列可拖拽 + 悬停提示 + 横向滚动）
+
+### 背景
+
+JobTable 有 11 列，总宽度约 1700px，普通屏幕内容区 1200-1400px。模型名如 `Qwen/Qwen3-4B-Instruct-2507` 较长，列宽不足时被截断且无提示。
+
+### 实现
+
+| 手段 | 文件 | 说明 |
+|------|------|------|
+| 列宽可拖拽 | `composables/useResizableColumns.ts`（新文件） | 鼠标移至表头右边缘 → 光标变 `col-resize` → 拖拽调整列宽。监听 mousedown/mousemove/mouseup 事件，实时更新 `widths` ref，通过 `customHeaderCell` 注入 resize 手柄 |
+| 悬停 tooltip | 全部 5 个表格组件 | `a-tooltip` 显式包裹所有文字列，不论文本是否截断，悬停即显示完整内容 |
+| 横向滚动 | 全部表格 | 设置 `scroll.x` 为 `computedScrollX()`，列宽之和超出时自动出现滚动条 |
+| 视觉效果 | 各表格 scoped CSS | 表头 `::after` 伪元素，hover 时显示 6px 宽灰色拖拽手柄 |
+
+### 涉及文件
+
+- `composables/useResizableColumns.ts` — 列宽拖拽 composable
+- `components/dashboard/JobTable.vue` — 引入 composable + tooltip + scroll
+- `components/evaluation/EvaluationResultsTable.vue` — 同上
+- `components/datasets/DatasetList.vue` — 同上
+- `components/models/ModelList.vue` — 同上
+- `components/configs/ConfigList.vue` — 同上
+
+---
+
+## 需求补充 2：前端界面中文化
+
+### 实现
+
+| 范围 | 改动 | 涉及文件数 |
+|------|------|-----------|
+| 全局 | `main.ts` 引入 `ant-design-vue/es/locale/zh_CN`，分页/弹窗/表格等内置组件自动显示中文 | 1 |
+| 路由 | 8 条路由 meta.title 改为中文 | 1 |
+| 布局 | 侧边栏 7 个菜单项、顶栏面包屑、状态标签 | 2 |
+| Dashboard | 统计卡片 4 个指标名、快捷操作 3 张卡片、JobTable 11 列表头 + 类型/状态标签 + 按钮文字 + 分页 | 3 |
+| Training | 7 个折叠面板标题、30+ 表单标签、占位符、按钮、提示信息 | 8 |
+| Evaluation | 表单标签、评估结果表头、按钮 | 2 |
+| Export | 表单标签、按钮 | 1 |
+| Job Detail | 状态卡片标签（名称/任务ID/状态/类型/进度/步数/损失值）、面板标题（损失曲线/运行日志/产物文件）、日志标签+说明、按钮 | 4 |
+| Datasets | 表格列头、上传弹窗、注册弹窗 | 3 |
+| Models | 表格列头、注册/上传弹窗 | 3 |
+| Configs | 表格列头、保存/加载弹窗 | 2 |
+| 公共组件 | 训练预览弹窗 | 1 |
+
+共涉及 **30+ 个文件**，所有用户可见文字均已中文化。
+
+---
+
+## 需求补充 3：数据集本地注册功能
+
+### 背景
+
+模型页面有"注册本地"功能（`POST /api/v1/models/local`），允许用户指定本地模型目录路径直接注册，无需上传大文件。数据集页面需要同样能力。
+
+### 实现
+
+| 层 | 文件 | 改动 |
+|----|------|------|
+| 后端 Schema | `schemas.py` | 新增 `LocalDatasetRequest`（`path` + `formatting` + `name`） |
+| 后端 Service | `datasets.py` | 新增 `register_local_dataset()` — 校验 JSON 文件存在、格式合法、复制到 workspace、注册到 `dataset_info.json` |
+| 后端 Route | `routes.py` | 新增 `POST /api/v1/datasets/local` |
+| 前端 Type | `types/dataset.ts` | 新增 `LocalDatasetRequest` 接口 |
+| 前端 API | `api/datasets.ts` | 新增 `registerLocalDataset()` |
+| 前端 Store | `stores/dataset.ts` | 新增 `registerLocalDataset()` action |
+| 前端 Modal | `DatasetRegisterModal.vue`（新文件） | 路径输入 + 格式选择 + 名称（可选） |
+| 前端 View | `DatasetsView.vue` | 增加"注册本地"按钮 |
+
+---
+
+## Bug 修复：预览 500 错误
+
+### 原因
+
+`routes.py` 中三个 preview 函数调用了 `PreviewResponse(**payload)`，但 `payload` 已是 `job_manager.preview_*()` 返回的 `PreviewResponse` 对象。Pydantic 模型不支持 `**` 解包，抛出 `TypeError: argument after ** must be a mapping`。
+
+### 修复
+
+三处 `return PreviewResponse(**payload)` 改为 `return payload`：
+
+- `preview_training`（`POST /training/preview`）
+- `preview_eval`（`POST /evaluation/preview`）
+- `preview_export`（`POST /exports/preview`）
+
+## Bug 修复：任务详情页细节
+
+| 问题 | 修复 | 文件 |
+|------|------|------|
+| Task ID 以 `#` 开头且截断过短（16 字符） | 去掉 `#` 前缀，截断长度 16→24，`a-tooltip` 包裹悬停显示完整 ID | `JobStatusCard.vue` |
+| 三日志窗口用途不明 | 每个标签页下增加一行灰色说明文字（运行日志→LogCallback 进度 / stdout→标准输出 / stderr→错误输出） | `JobLogViewer.vue` |
+
+---
+
+## 技术选型：Loss 曲线
+
+使用 **Chart.js** + **vue-chartjs**（而非 ECharts）：
+
+- Chart.js 约 60KB，ECharts 约 1MB
+- `vue-chartjs` 提供 `<Line>` 组件，原生支持 Vue 3 Composition API
+- 支持双数据集（loss + eval_loss）、线性 X 轴、tooltip、图例
+- 位于 `components/job-detail/JobLossChart.vue`
+
+---
+
+## 最终完成状态（lm.md 全量对照）
+
+```
+lm.md 8 大项 → 展开 17 子项
+
+✅ 已实现 (14):
+   创建/删除/监控/日志 | 名称/模型/数据集/时间/状态/操作列
+   LOSS曲线/基本信息/日志(含说明) | 评估表单+结果表 | 量化+导出
+   数据集注册 | 中文化 | 表格拖拽+悬停 | Preview 修复
+
+❌ 合理排除 (3):
+   编辑任务 | 准确率曲线 | 模型部署
+```

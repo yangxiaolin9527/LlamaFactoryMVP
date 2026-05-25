@@ -17,27 +17,27 @@ onMounted(() => {
 
 function onRegistered() {
   registerVisible.value = false
-  message.success('Model registered')
+  message.success('模型已注册')
 }
 
 function onUploaded() {
   uploadVisible.value = false
-  message.success('Model uploaded')
+  message.success('模型已上传')
 }
 </script>
 
 <template>
   <a-card
-    title="Models"
+    title="模型"
     :bordered="false"
   >
     <template #extra>
       <a-space>
         <a-button @click="registerVisible = true">
-          <PlusOutlined /> Register Local
+          <PlusOutlined /> 注册本地
         </a-button>
         <a-button type="primary" @click="uploadVisible = true">
-          <UploadOutlined /> Upload ZIP
+          <UploadOutlined /> 上传 ZIP
         </a-button>
       </a-space>
     </template>

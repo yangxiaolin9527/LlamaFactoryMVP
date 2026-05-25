@@ -81,7 +81,7 @@ const chartOptions = {
 <template>
   <div style="height: 260px;">
     <div v-if="lossPoints.length === 0" style="display: flex; align-items: center; justify-content: center; height: 100%; color: #999;">
-      No loss data available yet
+      暂无损失数据
     </div>
     <Line v-else :data="chartData" :options="chartOptions" />
   </div>

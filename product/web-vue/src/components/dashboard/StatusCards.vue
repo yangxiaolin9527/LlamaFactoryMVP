@@ -11,10 +11,10 @@ import {
 const jobStore = useJobStore()
 
 const cards = computed(() => [
-  { title: 'Active', value: jobStore.runningCount + jobStore.queuedCount, color: '#1677ff', icon: RocketOutlined },
-  { title: 'Succeeded', value: jobStore.succeededCount, color: '#52c41a', icon: CheckCircleOutlined },
-  { title: 'Failed/Cancelled', value: jobStore.failedCount, color: '#ff4d4f', icon: CloseCircleOutlined },
-  { title: 'Total Jobs', value: jobStore.jobs.length, color: '#722ed1', icon: ClockCircleOutlined },
+  { title: '活跃任务', value: jobStore.runningCount + jobStore.queuedCount, color: '#1677ff', icon: RocketOutlined },
+  { title: '已完成', value: jobStore.succeededCount, color: '#52c41a', icon: CheckCircleOutlined },
+  { title: '失败/已取消', value: jobStore.failedCount, color: '#ff4d4f', icon: CloseCircleOutlined },
+  { title: '总任务数', value: jobStore.jobs.length, color: '#722ed1', icon: ClockCircleOutlined },
 ])
 </script>
 

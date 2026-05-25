@@ -4,7 +4,7 @@ import EvaluationResultsTable from '@/components/evaluation/EvaluationResultsTab
 </script>
 
 <template>
-  <a-card title="Evaluation Configuration" :bordered="false">
+  <a-card title="评估配置" :bordered="false">
     <EvaluationForm />
   </a-card>
   <EvaluationResultsTable />

@@ -6,3 +6,9 @@ export interface DatasetInfo {
   file_name: string | null
   example_count: number | null
 }
+
+export interface LocalDatasetRequest {
+  path: string
+  formatting: 'alpaca' | 'sharegpt'
+  name: string | null
+}

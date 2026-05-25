@@ -15,7 +15,7 @@ function artifactUrl(taskId: string, name: string): string {
 
 <template>
   <div v-if="artifacts.length === 0" style="color: #999; padding: 16px;">
-    No artifacts available
+    暂无产物文件
   </div>
   <a-list
     v-else
@@ -32,7 +32,7 @@ function artifactUrl(taskId: string, name: string): string {
         </a-list-item-meta>
         <template #actions>
           <a :href="artifactUrl(taskId, item.name)" target="_blank">
-            <a-button size="small" type="link">Download</a-button>
+            <a-button size="small" type="link">下载</a-button>
           </a>
         </template>
       </a-list-item>

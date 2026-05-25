@@ -35,7 +35,7 @@ watch(() => route.params.id, (newId) => {
 
     <a-row :gutter="16">
       <a-col :span="24">
-        <a-card title="Loss Curve" :bordered="false" style="margin-bottom: 16px;">
+        <a-card title="损失曲线" :bordered="false" style="margin-bottom: 16px;">
           <JobLossChart :points="jobStore.metrics" />
         </a-card>
       </a-col>
@@ -43,12 +43,12 @@ watch(() => route.params.id, (newId) => {
 
     <a-row :gutter="16">
       <a-col :span="14">
-        <a-card title="Process Logs" :bordered="false" style="margin-bottom: 16px;">
+        <a-card title="运行日志" :bordered="false" style="margin-bottom: 16px;">
           <JobLogViewer :logs="jobStore.logs" />
         </a-card>
       </a-col>
       <a-col :span="10">
-        <a-card title="Artifacts" :bordered="false" style="margin-bottom: 16px;">
+        <a-card title="产物文件" :bordered="false" style="margin-bottom: 16px;">
           <JobArtifactList :task-id="taskId" :artifacts="jobStore.artifacts" />
         </a-card>
       </a-col>
@@ -58,21 +58,21 @@ watch(() => route.params.id, (newId) => {
       <a-button
         v-if="['queued', 'running'].includes(jobStore.currentJob.status)"
         danger
-        @click="async () => { await jobStore.cancelJob(taskId); message.info('Cancelled'); }"
+        @click="async () => { await jobStore.cancelJob(taskId); message.info('已取消'); }"
       >
-        Cancel Job
+        取消任务
       </a-button>
       <a-button
         v-if="['succeeded', 'failed', 'cancelled'].includes(jobStore.currentJob.status)"
         danger
-        @click="async () => { await jobStore.deleteJob(taskId); message.info('Deleted'); }"
+        @click="async () => { await jobStore.deleteJob(taskId); message.info('已删除'); }"
       >
-        Delete Job
+        删除任务
       </a-button>
     </a-space>
   </div>
 
   <a-card v-else :bordered="false">
-    <a-empty description="Loading job details..." />
+    <a-empty description="正在加载任务详情..." />
   </a-card>
 </template>

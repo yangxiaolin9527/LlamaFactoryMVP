@@ -17,7 +17,7 @@ function update<K extends keyof TrainingJobRequest>(key: K, value: TrainingJobRe
 <template>
   <a-row :gutter="[16, 16]">
     <a-col :span="6">
-      <a-form-item label="LoRA Rank">
+      <a-form-item label="LoRA 秩">
         <a-input-number :value="model.lora_rank" @update:value="(v: number) => update('lora_rank', v)" :min="1" style="width: 100%;" />
       </a-form-item>
     </a-col>
@@ -32,7 +32,7 @@ function update<K extends keyof TrainingJobRequest>(key: K, value: TrainingJobRe
       </a-form-item>
     </a-col>
     <a-col :span="6">
-      <a-form-item label="LoRA+ LR Ratio">
+      <a-form-item label="LoRA+ LR 比率">
         <a-input-number :value="model.loraplus_lr_ratio" @update:value="(v: number | null) => update('loraplus_lr_ratio', v)" :min="0" style="width: 100%;" />
       </a-form-item>
     </a-col>
@@ -40,13 +40,13 @@ function update<K extends keyof TrainingJobRequest>(key: K, value: TrainingJobRe
 
   <a-row :gutter="[16, 16]">
     <a-col :span="12">
-      <a-form-item label="LoRA Target">
+      <a-form-item label="LoRA 目标模块">
         <a-input :value="model.lora_target" @update:value="(v: string) => update('lora_target', v)" placeholder="all" />
       </a-form-item>
     </a-col>
     <a-col :span="12">
-      <a-form-item label="Additional Target">
-        <a-input :value="model.additional_target" @update:value="(v: string | null) => update('additional_target', v)" placeholder="Optional" />
+      <a-form-item label="附加目标">
+        <a-input :value="model.additional_target" @update:value="(v: string | null) => update('additional_target', v)" placeholder="可选" />
       </a-form-item>
     </a-col>
   </a-row>
@@ -68,7 +68,7 @@ function update<K extends keyof TrainingJobRequest>(key: K, value: TrainingJobRe
       </a-form-item>
     </a-col>
     <a-col :span="4">
-      <a-form-item label="New Adapter">
+      <a-form-item label="新建适配器">
         <a-switch :checked="model.create_new_adapter" @update:checked="(v: boolean) => update('create_new_adapter', v)" />
       </a-form-item>
     </a-col>

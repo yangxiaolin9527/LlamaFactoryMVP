@@ -16,6 +16,7 @@ from .schemas import (
     ConfigSaveRequest,
     EvaluationJobRequest,
     ExportJobRequest,
+    LocalDatasetRequest,
     LocalModelRequest,
     PreviewResponse,
     TrainingJobRequest,
@@ -77,6 +78,16 @@ def create_router(
             raise HTTPException(status_code=400, detail=error("invalid_dataset", str(exc)).model_dump())
         return ok(dataset.model_dump())
 
+    @router.post("/datasets/local", response_model=ApiResponse)
+    async def register_local_dataset(request: LocalDatasetRequest):
+        try:
+            dataset = dataset_service.register_local_dataset(
+                request.path, formatting=request.formatting, name=request.name
+            )
+        except InvalidDatasetError as exc:
+            raise HTTPException(status_code=400, detail=error("invalid_dataset", str(exc)).model_dump())
+        return ok(dataset.model_dump())
+
     @router.get("/models", response_model=ApiResponse)
     async def list_models():
         return ok([model.model_dump() for model in model_service.list_models()])
@@ -101,7 +112,7 @@ def create_router(
     @router.post("/training/preview", response_model=PreviewResponse)
     async def preview_training(request: TrainingJobRequest):
         payload = job_manager.preview_training(request, uploaded_dataset=dataset_service.is_uploaded_dataset(request.dataset))
-        return PreviewResponse(**payload)
+        return payload
 
     @router.post("/training/jobs", response_model=ApiResponse)
     async def create_training_job(request: TrainingRequest):
@@ -115,7 +126,7 @@ def create_router(
     @router.post("/evaluation/preview", response_model=PreviewResponse)
     async def preview_eval(request: EvaluationJobRequest):
         payload = job_manager.preview_eval(request, uploaded_dataset=dataset_service.is_uploaded_dataset(request.dataset))
-        return PreviewResponse(**payload)
+        return payload
 
     @router.post("/evaluation/jobs", response_model=ApiResponse)
     async def create_eval_job(request: EvaluationJobRequest):
@@ -129,7 +140,7 @@ def create_router(
     async def preview_export(request: ExportJobRequest):
         request = request.model_copy(update={"model_name_or_path": model_service.resolve_model_path(request.model_name_or_path)})
         payload = job_manager.preview_export(request)
-        return PreviewResponse(**payload)
+        return payload
 
     @router.post("/exports/jobs", response_model=ApiResponse)
     async def create_export_job(request: ExportJobRequest):

@@ -16,13 +16,13 @@ const route = useRoute()
 const appStore = useAppStore()
 
 const menuItems = [
-  { key: '/', icon: DashboardOutlined, label: 'Dashboard' },
-  { key: '/training', icon: ExperimentOutlined, label: 'Training' },
-  { key: '/evaluation', icon: AuditOutlined, label: 'Evaluation' },
-  { key: '/export', icon: ExportOutlined, label: 'Export' },
-  { key: '/datasets', icon: DatabaseOutlined, label: 'Datasets' },
-  { key: '/models', icon: ClusterOutlined, label: 'Models' },
-  { key: '/configs', icon: SettingOutlined, label: 'Configs' },
+  { key: '/', icon: DashboardOutlined, label: '仪表盘' },
+  { key: '/training', icon: ExperimentOutlined, label: '训练' },
+  { key: '/evaluation', icon: AuditOutlined, label: '评估' },
+  { key: '/export', icon: ExportOutlined, label: '导出' },
+  { key: '/datasets', icon: DatabaseOutlined, label: '数据集' },
+  { key: '/models', icon: ClusterOutlined, label: '模型' },
+  { key: '/configs', icon: SettingOutlined, label: '配置' },
 ]
 
 const selectedKeys = computed(() => [route.path])

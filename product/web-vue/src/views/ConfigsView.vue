@@ -18,7 +18,7 @@ function handleDelete(_name: string) {
 </script>
 
 <template>
-  <a-card title="Saved Configurations" :bordered="false">
+  <a-card title="已保存配置" :bordered="false">
     <ConfigList :configs="configStore.configs" :loading="configStore.loading" @delete="handleDelete" />
   </a-card>
 </template>
